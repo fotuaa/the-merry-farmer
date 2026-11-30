@@ -66,26 +66,17 @@ void mapFree(MAP* map) {
 	map->width = 0;
 }
 
-void mapInit(MAP* map, PLAYER** player) {
+void mapInit(MAP* map, PLAYER** player, ENTITY** entity) {
 
-	int percent, i, j;
+	int percent, i, j, size;
 	char ch;
 	for (i = 0; i < map->height; i++) {
 		for (j = 0; j < map->width; j++) {
 			if (i == (*player)->row && j == (*player)->col) {
-				ch = '.';
+				ch = '@';
 			}
 			else {
-				percent = rand() % MAX_PERCENT;
-				if (percent < MAX_PERCENT_R) {
-					ch = 'R';
-				}
-				else if (percent < MAX_PERCENT_T) {
-					ch = 'T';
-				}
-				else {
-					ch = '.';
-				}
+				ch = '.';
 			}
 
 			map->ptr[i][j] = ch;
@@ -95,6 +86,12 @@ void mapInit(MAP* map, PLAYER** player) {
 	i = rand() % map->height;
 	j = (rand() % (map->width - 1) + 1 + (*player)->col) % map->width;
 	map->ptr[i][j] = '^';
+
+	size = (int)(map->height * map->width * 0.3);
+	entityCreate(&(*entity), size);
+	entityInit(&(*entity), &(*map), size);
+
+	map->ptr[(*player)->row][(*player)->col] = '.';
 
 }
 
@@ -154,8 +151,8 @@ void mapPrint(MAP* map, PLAYER** player) {
 	//printf("Пройдено локаций: %d, спичка (L) горит: %d\n", map->cnt, map->stepLight);
 }
 
-void mapMove(MAP* map, PLAYER** player, DIRECTIONS arrow) {
-	int new = 0, step = 0, newForest = 0, priceStep = 1;
+void mapMove(MAP* map, PLAYER** player, ENTITY** entity, DIRECTIONS arrow) {
+	int new = 0, step = 0, newForest = 0, priceStep = 1, size;
 	char ch = 0;
 
 	if ((map->weath.wt == STORM) && ((rand() % MAX_PERCENT) <= PERCENT_MOVE)) {
@@ -230,7 +227,7 @@ void mapMove(MAP* map, PLAYER** player, DIRECTIONS arrow) {
 		priceStep = 2;
 
 	if (newForest == 1) {
-		mapInit(map, &(*player));
+		mapInit(map, &(*player), &(*entity));
 		map->cnt++;
 
 		priceStep = priceStep * 5;
@@ -270,10 +267,14 @@ void mapPlay(PLAYER** player) {
 	unsigned char ch = 0, s[2];
 	int ch1 = 0, ch2 = 0;
 
-	int quit = 0;
+	int quit = 0, size;
 	MAP map;
+	ENTITY* entity = NULL;
+	
 	mapCreate(&map, (rand() % (MAX_RANGE)) + 5, (rand() % (MAX_RANGE)) + 5);
-	mapInit(&map, &(*player));
+	mapInit(&map, &(*player), &entity);
+
+
 
 	do
 	{
@@ -296,19 +297,19 @@ void mapPlay(PLAYER** player) {
 
 		switch (ch) {
 		case 87: // 'W':
-			mapMove(&map, &(*player), UP);
+			mapMove(&map, &(*player), &entity, UP);
 			break;
 
 		case 65: // 'A':
-			mapMove(&map, &(*player), LEFT);
+			mapMove(&map, &(*player), &entity, LEFT);
 			break;
 
 		case 83: // 'S':
-			mapMove(&map, &(*player), DOWN);
+			mapMove(&map, &(*player), &entity, DOWN);
 			break;
 
 		case 68: // 'D':
-			mapMove(&map, &(*player), RIGHT);
+			mapMove(&map, &(*player), &entity, RIGHT);
 			break;
 
 		case 81: // 'Q':
@@ -334,5 +335,6 @@ void mapPlay(PLAYER** player) {
 
 	} while (quit == 0);
 
+	entityFree(&entity);
 	mapFree(&map);
 }

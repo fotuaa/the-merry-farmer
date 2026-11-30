@@ -35,6 +35,27 @@ typedef enum {
 } PATHOUTTYPE;
 
 
+typedef enum {
+	RESOURCE,
+	MONSTER,
+	MEDKIT,
+	FOUNTAIN,
+	CRYSTAL
+} ENTITYTYPE;
+
+typedef struct {
+
+	ENTITYTYPE type; // РЕСУРС, МОНСТР, АПТЕЧКА
+	char symbol; // 'T', 'R', 'M', '+'
+	int j, i; // Координаты на карте
+	int hp, max_hp; // Прочность ресурса или здоровье зверя
+	int attack; // Урон (0 для мирных ресурсов)
+	int drop_item_id; // Какой ID предмета из items.txt упадёт в рюкзак
+	int is_alive; // 1 -- объект на карте, 0 -- уничтожен/собран
+
+} ENTITY;
+
+
 ////////////////////////////////
 //
 //  Ввод чисел и строк от пользователя

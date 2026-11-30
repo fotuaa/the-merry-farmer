@@ -4,11 +4,9 @@
 #include <stdlib.h>
 #include "utils.h"
 
-#define MAX_RANGE 26
+#define MAX_RANGE 3 //26
 
 #define MAX_PERCENT 101
-#define MAX_PERCENT_R 15
-#define MAX_PERCENT_T 30
 #define BASE_COEF 2
 #define TEMP_RANGE 40
 #define PERCENT_MOVE 20
@@ -60,11 +58,11 @@ char* weatherName(MAP* map);
 
 void mapCreate(MAP* map, int height, int width);
 void mapFree(MAP* map);
-void mapInit(MAP* map, PLAYER** player);
+void mapInit(MAP* map, PLAYER** player, ENTITY** entity);
 int mapIsFire(MAP* map, PLAYER** player);
 void mapLightOn(MAP* map, PLAYER** player);
 void mapPrint(MAP* map, PLAYER** player);
-void mapMove(MAP* map, PLAYER** player, DIRECTIONS arrow);
+void mapMove(MAP* map, PLAYER** player, ENTITY** entity, DIRECTIONS arrow);
 void mapPlay(PLAYER** player);
 
 #endif // !MAP_H
