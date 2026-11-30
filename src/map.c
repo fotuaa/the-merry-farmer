@@ -66,7 +66,7 @@ void mapFree(MAP* map) {
 	map->width = 0;
 }
 
-void mapInit(MAP* map, PLAYER** player, ENTITY** entity) {
+void mapInit(MAP* map, PLAYER** player, ENTITY* entity) {
 
 	int percent, i, j, size;
 	char ch;
@@ -88,8 +88,8 @@ void mapInit(MAP* map, PLAYER** player, ENTITY** entity) {
 	map->ptr[i][j] = '^';
 
 	size = (int)(map->height * map->width * 0.3);
-	entityCreate(&(*entity), size);
-	entityInit(&(*entity), &(*map), size);
+	entityCreate(entity, size);
+	entityInit(entity, map);
 
 	map->ptr[(*player)->row][(*player)->col] = '.';
 
@@ -151,8 +151,8 @@ void mapPrint(MAP* map, PLAYER** player) {
 	//printf("Пройдено локаций: %d, спичка (L) горит: %d\n", map->cnt, map->stepLight);
 }
 
-void mapMove(MAP* map, PLAYER** player, ENTITY** entity, DIRECTIONS arrow) {
-	int new = 0, step = 0, newForest = 0, priceStep = 1, size;
+void mapMove(MAP* map, PLAYER** player, ENTITY* entity, DIRECTIONS arrow) {
+	int new = 0, step = 0, newForest = 0, priceStep = 1;
 	char ch = 0;
 
 	if ((map->weath.wt == STORM) && ((rand() % MAX_PERCENT) <= PERCENT_MOVE)) {
@@ -227,7 +227,7 @@ void mapMove(MAP* map, PLAYER** player, ENTITY** entity, DIRECTIONS arrow) {
 		priceStep = 2;
 
 	if (newForest == 1) {
-		mapInit(map, &(*player), &(*entity));
+		mapInit(map, &(*player), entity);
 		map->cnt++;
 
 		priceStep = priceStep * 5;
@@ -269,12 +269,10 @@ void mapPlay(PLAYER** player) {
 
 	int quit = 0, size;
 	MAP map;
-	ENTITY* entity = NULL;
+	ENTITY entity;
 	
 	mapCreate(&map, (rand() % (MAX_RANGE)) + 5, (rand() % (MAX_RANGE)) + 5);
 	mapInit(&map, &(*player), &entity);
-
-
 
 	do
 	{

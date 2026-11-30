@@ -8,10 +8,11 @@
 #include "utils.h"
 
 #define CFM_HP 1
-#define MAX_PERCENT_R 10
-#define MAX_PERCENT_T 20
-#define MAX_PERCENT_MON 30
-#define MAX_PERCENT_MED 35
+//#define MAX_PERCENT_R 10
+//#define MAX_PERCENT_T 20
+//#define MAX_PERCENT_MON 30
+//#define MAX_PERCENT_MED 35
+#define ENTITY_BASE_COEF 0.2
 #define MON_ATK 2
 #define MON_HP 10
 #define TR_HP 15
@@ -45,9 +46,9 @@
 //  Функции работы с сущностями 
 //
 
-void entityCreate(ENTITY** entity, int size);
-void entityFree(ENTITY** entity);
-void entityInit(ENTITY** entity, MAP* map, int size);
-void entityСontact(ENTITY** entity);
+void entityCreate(ENTITY* entity, int size);
+void entityFree(ENTITY* entity);
+void entityInit(ENTITY* entity, MAP* map);
+int entityСontact(ENTITY* entity, MAP* map, PLAYER** player, int i, int j);
 
 #endif // !ENTITY_H

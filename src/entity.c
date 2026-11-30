@@ -7,33 +7,35 @@
 //  Функции работы с сущностями 
 //
 
-void entityCreate(ENTITY** entity, int size) {
+void entityCreate(ENTITY* entity, int size) {
 
-	(*entity) = (ENTITY*)malloc(size * sizeof(ENTITY));
+	entity->size = size;
+	entity->ptr = (STRU_ENTITY*)malloc(entity->size * sizeof(STRU_ENTITY));
 
 }
 
-void entityFree(ENTITY** entity) {
-	if ((*entity) == NULL) {
+void entityFree(ENTITY* entity) {
+	if (entity->ptr == NULL) {
 		return;
 	}
 
-	free((*entity));
-	(*entity) = NULL;
-	printf("Память массива сущностей по адресу %p освобождена\n\n", (*entity));
+	printf("Память массива сущностей по адресу %p освобождена\n\n", entity->ptr);
+	free(entity->ptr);
+	entity->ptr = NULL;
+
 }
 
 
-void entityInit(ENTITY** entity, MAP* map, int size) {
+void entityInit(ENTITY* entity, MAP* map) {
 	int percent, volBlock, pos, pos0, pos1, i, j, f, c;
-	volBlock = (int)(map->height * map->width / size);
+	volBlock = (int)(map->height * map->width / entity->size);
 
-	f = rand() % size;
+	f = rand() % entity->size;
 	do {
-		c = rand() % size;
+		c = rand() % entity->size;
 	} while (f == c);
 
-	for (int k = 0; k < size; k++) {
+	for (int k = 0; k < entity->size; k++) {
 		pos0 = k * volBlock;
 		pos1 = rand() % volBlock;
 		do {
@@ -44,80 +46,85 @@ void entityInit(ENTITY** entity, MAP* map, int size) {
 		} while (map->ptr[i][j] != '.');
 
 		if (k == c) { // Кристал крови 
-			(*entity)[k].type = CRYSTAL; 
-			(*entity)[k].symbol = '*'; 
-			(*entity)[k].j = j;
-			(*entity)[k].i = i;
-			(*entity)[k].hp = CFM_HP;
-			(*entity)[k].max_hp = CFM_HP; 
-			(*entity)[k].attack = 0; 
-			(*entity)[k].drop_item_id = 0;
-			(*entity)[k].is_alive = 1; 
+			entity->ptr[k].type = CRYSTAL;
+			entity->ptr[k].symbol = '*';
+			entity->ptr[k].j = j;
+			entity->ptr[k].i = i;
+			entity->ptr[k].hp = CFM_HP;
+			entity->ptr[k].max_hp = CFM_HP;
+			entity->ptr[k].attack = 0;
+			entity->ptr[k].drop_item_id = 0;
+			entity->ptr[k].is_alive = 1;
 		}
 		else {
 			if (k == f) { // Фонтан чего-то там
-				(*entity)[k].type = FOUNTAIN; 
-				(*entity)[k].symbol = 'F'; 
-				(*entity)[k].j = j;
-				(*entity)[k].i = i;
-				(*entity)[k].hp = CFM_HP;
-				(*entity)[k].max_hp = CFM_HP;
-				(*entity)[k].attack = 0; 
-				(*entity)[k].drop_item_id = 0; 
-				(*entity)[k].is_alive = 1; 
+				entity->ptr[k].type = FOUNTAIN;
+				entity->ptr[k].symbol = 'F';
+				entity->ptr[k].j = j;
+				entity->ptr[k].i = i;
+				entity->ptr[k].hp = CFM_HP;
+				entity->ptr[k].max_hp = CFM_HP;
+				entity->ptr[k].attack = 0;
+				entity->ptr[k].drop_item_id = 0;
+				entity->ptr[k].is_alive = 1;
 			}
 			else { 
 				percent = rand() % 4;
 				if (percent == 0) { // Камень
-					(*entity)[k].type = RESOURCE; 
-					(*entity)[k].symbol = 'R'; 
-					(*entity)[k].j = j;
-					(*entity)[k].i = i; 
-					(*entity)[k].hp = TR_HP * (1 + map->cnt * BASE_COEF);
-					(*entity)[k].max_hp = TR_HP * (1 + map->cnt * BASE_COEF);
-					(*entity)[k].attack = 0; 
-					(*entity)[k].drop_item_id = 2; 
-					(*entity)[k].is_alive = 1; 
+					entity->ptr[k].type = RESOURCE;
+					entity->ptr[k].symbol = 'R';
+					entity->ptr[k].j = j;
+					entity->ptr[k].i = i;
+					entity->ptr[k].hp = (int)(TR_HP * (1 + map->cnt * ENTITY_BASE_COEF));
+					entity->ptr[k].max_hp = (int)(TR_HP * (1 + map->cnt * ENTITY_BASE_COEF));
+					entity->ptr[k].attack = 0;
+					entity->ptr[k].drop_item_id = 2;
+					entity->ptr[k].is_alive = 1;
 				}
 				else if (percent == 1) { // Дерево
-					(*entity)[k].type = RESOURCE; 
-					(*entity)[k].symbol = 'T';
-					(*entity)[k].j = j;
-					(*entity)[k].i = i;
-					(*entity)[k].hp = TR_HP * (1 + map->cnt * BASE_COEF);
-					(*entity)[k].max_hp = TR_HP * (1 + map->cnt * BASE_COEF);
-					(*entity)[k].attack = 0;
-					(*entity)[k].drop_item_id = 1; 
-					(*entity)[k].is_alive = 1; 
+					entity->ptr[k].type = RESOURCE;
+					entity->ptr[k].symbol = 'T';
+					entity->ptr[k].j = j;
+					entity->ptr[k].i = i;
+					entity->ptr[k].hp = (int)(TR_HP * (1 + map->cnt * ENTITY_BASE_COEF));
+					entity->ptr[k].max_hp = (int)(TR_HP * (1 + map->cnt * ENTITY_BASE_COEF));
+					entity->ptr[k].attack = 0;
+					entity->ptr[k].drop_item_id = 1;
+					entity->ptr[k].is_alive = 1;
 				}
 				else if (percent == 2) { // Монстр
-					(*entity)[k].type = MONSTER; 
-					(*entity)[k].symbol = 'M'; 
-					(*entity)[k].j = j;
-					(*entity)[k].i = i; 
-					(*entity)[k].hp = MON_HP * (1 + map->cnt * BASE_COEF);
-					(*entity)[k].max_hp = MON_HP * (1 + map->cnt * BASE_COEF);
-					(*entity)[k].attack = MON_ATK * (1 + map->cnt * BASE_COEF);
-					(*entity)[k].drop_item_id = 0; 
-					(*entity)[k].is_alive = 1; 
+					entity->ptr[k].type = MONSTER;
+					entity->ptr[k].symbol = 'M';
+					entity->ptr[k].j = j;
+					entity->ptr[k].i = i; 
+					entity->ptr[k].hp = (int)(MON_HP * (1 + map->cnt * ENTITY_BASE_COEF));
+					entity->ptr[k].max_hp = (int)(MON_HP * (1 + map->cnt * ENTITY_BASE_COEF));
+					entity->ptr[k].attack = (int)(MON_ATK * (1 + map->cnt * ENTITY_BASE_COEF));
+					entity->ptr[k].drop_item_id = 0; 
+					entity->ptr[k].is_alive = 1; 
 				}
 				else if (percent == 3) { // Аптека 
-					(*entity)[k].type = MEDKIT; 
-					(*entity)[k].symbol = '+'; 
-					(*entity)[k].j = j;
-					(*entity)[k].i = i;
-					(*entity)[k].hp = CFM_HP;
-					(*entity)[k].max_hp = CFM_HP; 
-					(*entity)[k].attack = 0; 
-					(*entity)[k].drop_item_id = 0; 
-					(*entity)[k].is_alive = 1; 
+					entity->ptr[k].type = MEDKIT; 
+					entity->ptr[k].symbol = '+'; 
+					entity->ptr[k].j = j;
+					entity->ptr[k].i = i;
+					entity->ptr[k].hp = CFM_HP;
+					entity->ptr[k].max_hp = CFM_HP; 
+					entity->ptr[k].attack = 0; 
+					entity->ptr[k].drop_item_id = 0; 
+					entity->ptr[k].is_alive = 1; 
 				}
 			}
 		}
-		map->ptr[i][j] = (*entity)[k].symbol;
+		map->ptr[i][j] = entity->ptr[k].symbol;
 	}
 }
 
-void entityСontact(ENTITY** entity) {
-
+int entityСontact(ENTITY* entity, MAP* map, PLAYER** player, int i, int j) {
+	
+	
+	(*player)->curStam -= 2;
+	
+	// for (int k; k < )
 }
+

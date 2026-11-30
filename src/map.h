@@ -58,11 +58,11 @@ char* weatherName(MAP* map);
 
 void mapCreate(MAP* map, int height, int width);
 void mapFree(MAP* map);
-void mapInit(MAP* map, PLAYER** player, ENTITY** entity);
+void mapInit(MAP* map, PLAYER** player, ENTITY* entity);
 int mapIsFire(MAP* map, PLAYER** player);
 void mapLightOn(MAP* map, PLAYER** player);
 void mapPrint(MAP* map, PLAYER** player);
-void mapMove(MAP* map, PLAYER** player, ENTITY** entity, DIRECTIONS arrow);
+void mapMove(MAP* map, PLAYER** player, ENTITY* entity, DIRECTIONS arrow);
 void mapPlay(PLAYER** player);
 
 #endif // !MAP_H

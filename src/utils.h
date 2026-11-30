@@ -25,6 +25,7 @@ typedef struct {
 	int curHP, maxHP; // текущее и полное здоровье
 	int curStam, maxStam; // текущее и полное стамина
 	int gold, row, col;
+	int attack, defense;
 	int inventory[MAX_INVENTORY];
 	CALEND calend;
 } PLAYER;
@@ -52,6 +53,13 @@ typedef struct {
 	int attack; // Урон (0 для мирных ресурсов)
 	int drop_item_id; // Какой ID предмета из items.txt упадёт в рюкзак
 	int is_alive; // 1 -- объект на карте, 0 -- уничтожен/собран
+
+} STRU_ENTITY;
+
+typedef struct {
+
+	int size;
+	STRU_ENTITY* ptr;
 
 } ENTITY;
 

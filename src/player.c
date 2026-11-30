@@ -36,6 +36,8 @@ void playerCreate(PLAYER** player) {
 	(*player)->gold = 0;
 	(*player)->row = 0;
 	(*player)->col = 0;
+	(*player)->attack = PLAYER_ATTACK;
+	(*player)->defense = PLAYER_DEFENSE;
 	for (int i = 0; i < MAX_INVENTORY; i++)
 		(*player)->inventory[i] = 0;
 	calendStart(&(*player)->calend);

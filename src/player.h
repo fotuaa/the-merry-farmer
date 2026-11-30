@@ -9,7 +9,8 @@
 #define MAX_HP 100
 #define MAX_STAMINA 50
 #define MAX_LENGHT_NAME 30
-
+#define PLAYER_ATTACK 5
+#define PLAYER_DEFENSE 2
 
 
 
