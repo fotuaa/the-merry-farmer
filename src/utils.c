@@ -223,10 +223,10 @@ void analyseLogFile() {
 
 #define maxTag 3
 #define maxStat 8
-#define maxText 1024
+
 
 	int i = 0, pos = 0, row = 0;
-	char text[1024];
+	char text[MAX_TEXT];
 	int tagCnts[maxTag] = { 0 };
 	char tagNames[maxTag][maxStat] = { "[INFO]", "[WARN]", "[ERROR]" };
 	char* ptr;

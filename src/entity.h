@@ -51,6 +51,6 @@
 void entityCreate(ENTITY* entity, int size);
 void entityFree(ENTITY* entity);
 void entityInit(ENTITY* entity, MAP* map);
-int entityContact(ENTITY* entity, MAP* map, PLAYER** player, int i, int j, char items[MAX_ITEMS][MAX_LENGHT_NAME]);
+int entityContact(ENTITY* entity, MAP* map, PLAYER** player, int i, int j, char items[MAX_ITEMS][MAX_LENGHT_NAME], char text[MAX_TEXT]);
 
 #endif // !ENTITY_H

@@ -153,14 +153,14 @@ void mapPrint(MAP* map, PLAYER** player) {
 	//printf("Пройдено локаций: %d, спичка (L) горит: %d\n", map->cnt, map->stepLight);
 }
 
-void mapMove(MAP* map, PLAYER** player, ENTITY* entity, DIRECTIONS arrow, char items[MAX_ITEMS][MAX_LENGHT_NAME]) {
+void mapMove(MAP* map, PLAYER** player, ENTITY* entity, DIRECTIONS arrow, char items[MAX_ITEMS][MAX_LENGHT_NAME], char text[MAX_TEXT]) {
 	int new = 0, step = 0, newForest = 0, priceStep = 1;
 	char ch = 0;
 
 	if ((map->weath.wt == STORM) && ((rand() % MAX_PERCENT) <= PERCENT_MOVE)) {
 		arrow = (DIRECTIONS) (rand() % 4);
 	}
-
+	 
 	if (arrow == UP) {
 		if ((*player)->row == 0) {
 			(*player)->row = map->height - 1;
@@ -170,7 +170,7 @@ void mapMove(MAP* map, PLAYER** player, ENTITY* entity, DIRECTIONS arrow, char i
 		else {
 			new = (*player)->row - 1;
 			ch = map->ptr[new][(*player)->col];
-			if (ch == '.' || ch == '^' || entityContact(entity, map, &(*player), new, (*player)->col, items) == 1) {
+			if (ch == '.' || ch == '^' || entityContact(entity, map, &(*player), new, (*player)->col, items, text) == 1) {
 				(*player)->row = new;
 				step = 1;
 			}
@@ -186,7 +186,7 @@ void mapMove(MAP* map, PLAYER** player, ENTITY* entity, DIRECTIONS arrow, char i
 		else {
 			new = (*player)->row + 1;
 			ch = map->ptr[new][(*player)->col];
-			if (ch == '.' || ch == '^' || entityContact(entity, map, &(*player), new, (*player)->col, items) == 1) {
+			if (ch == '.' || ch == '^' || entityContact(entity, map, &(*player), new, (*player)->col, items, text) == 1) {
 				(*player)->row = new;
 				step = 1;
 			}
@@ -203,7 +203,7 @@ void mapMove(MAP* map, PLAYER** player, ENTITY* entity, DIRECTIONS arrow, char i
 		else {
 			new = (*player)->col + 1;
 			ch = map->ptr[(*player)->row][new];
-			if (ch == '.' || ch == '^' || entityContact(entity, map, &(*player), (*player)->row, new, items) == 1) {
+			if (ch == '.' || ch == '^' || entityContact(entity, map, &(*player), (*player)->row, new, items, text) == 1) {
 				(*player)->col = new;
 				step = 1;
 			}
@@ -219,7 +219,7 @@ void mapMove(MAP* map, PLAYER** player, ENTITY* entity, DIRECTIONS arrow, char i
 		else {
 			new = (*player)->col - 1;
 			ch = map->ptr[(*player)->row][new];
-			if (ch == '.' || ch == '^' || entityContact(entity, map, &(*player), (*player)->row, new, items) == 1) {
+			if (ch == '.' || ch == '^' || entityContact(entity, map, &(*player), (*player)->row, new, items, text) == 1) {
 				(*player)->col = new;
 				step = 1;
 			}
@@ -268,6 +268,7 @@ void mapPlay(PLAYER** player, char items[MAX_ITEMS][MAX_LENGHT_NAME]) {
 	(*player)->col = 0;
 
 	unsigned char ch = 0, s[2];
+	char text[MAX_TEXT] = {0};
 	int ch1 = 0, ch2 = 0;
 
 	int quit = 0, size;
@@ -284,6 +285,8 @@ void mapPlay(PLAYER** player, char items[MAX_ITEMS][MAX_LENGHT_NAME]) {
 	do
 	{
 		mapPrint(&map, &(*player));
+		printf("%s\n", text);
+		text[0] = '\0';
 
 		// для винды
 		ch1 = getch();
@@ -302,19 +305,19 @@ void mapPlay(PLAYER** player, char items[MAX_ITEMS][MAX_LENGHT_NAME]) {
 
 		switch (ch) {
 		case 87: // 'W':
-			mapMove(&map, &(*player), &entity, UP, items);
+			mapMove(&map, &(*player), &entity, UP, items, text);
 			break;
 
 		case 65: // 'A':
-			mapMove(&map, &(*player), &entity, LEFT, items);
+			mapMove(&map, &(*player), &entity, LEFT, items, text);
 			break;
 
 		case 83: // 'S':
-			mapMove(&map, &(*player), &entity, DOWN, items);
+			mapMove(&map, &(*player), &entity, DOWN, items, text);
 			break;
 
 		case 68: // 'D':
-			mapMove(&map, &(*player), &entity, RIGHT, items);
+			mapMove(&map, &(*player), &entity, RIGHT, items, text);
 			break;
 
 		case 81: // 'Q':
@@ -323,16 +326,17 @@ void mapPlay(PLAYER** player, char items[MAX_ITEMS][MAX_LENGHT_NAME]) {
 
 		case 76: // 'L':
 			mapLightOn(&map, &(*player));
+			strcpy(text, "Вы крикнули (дятлы в шоке). \0");
 
 			break;
 		}
 
 
-		if ((calendIsNight(&(*player)->calend) == 1) || ((*player)->curStam <= 0)) {
+		if ((calendIsNight(&(*player)->calend) == 1) || ((*player)->curStam <= 0) || ((*player)->curHP <= 0)) {
 			printf("Вы упали в обморок и возвращаетесь домой. Стоимость услуг спасателей составила %d ¢\n", ((*player)->gold - (int)((*player)->gold / 2)));
 			(*player)->gold = (int)((*player)->gold / 2);
-			printf("Выносливость: %d, золото: %d, время: %d:00\n",
-				(*player)->curStam, (*player)->gold, (*player)->calend.current_hour);
+			printf("Здоровье: %d, выносливость: %d, золото: %d, время: %d:00\n",
+				(*player)->curHP, (*player)->curStam, (*player)->gold, (*player)->calend.current_hour);
 			
 			break;
 		}

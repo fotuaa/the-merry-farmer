@@ -1,3 +1,5 @@
+#define _CRT_SECURE_NO_WARNINGS
+
 #include "entity.h"
 #include <stdio.h>
 
@@ -120,9 +122,10 @@ void entityInit(ENTITY* entity, MAP* map) {
 	}
 }
 
-int entityContact(ENTITY* entity, MAP* map, PLAYER** player, int i, int j, char items[MAX_ITEMS][MAX_LENGHT_NAME]) {
+int entityContact(ENTITY* entity, MAP* map, PLAYER** player, int i, int j, char items[MAX_ITEMS][MAX_LENGHT_NAME], char text[MAX_TEXT]) {
 	
 	int num = -1, move = 0, idSlot = 0, damage;
+
 
 	(*player)->curStam -= 2;
 	if ((*player)->curStam <= 0)
@@ -140,6 +143,7 @@ int entityContact(ENTITY* entity, MAP* map, PLAYER** player, int i, int j, char 
 		case 'R': // Камень
 		case 'T': // Дерево
 
+			strcat(text, "Вы ударили ресурс. \0");
 			entity->ptr[num].hp -= ((*player)->attack + (*player)->boostAtk);
 
 			if (entity->ptr[num].hp <= 0) {
@@ -150,16 +154,18 @@ int entityContact(ENTITY* entity, MAP* map, PLAYER** player, int i, int j, char 
 				idSlot = playerFindEmptySlot(&(*player));
 				if (idSlot != -1) {
 					(*player)->inventory[idSlot] = entity->ptr[num].drop_item_id;
-					//print("Вы разрубили объект и получили: %s!\n", items[entity->ptr[num].drop_item_id]);
+					strcat(text, "Он разрушен, получен: \0");
+					strcat(text, items[entity->ptr[num].drop_item_id]);
 				}
-				//else
-				//	print("Рюкзак полон!\n");
+				else
+					strcat(text, "Рюкзак полон!\0");
 			}
 
 			break;
 
 		case 'M': // Монстр
 
+			strcat(text, "Вы ударили монстра. \0");
 			entity->ptr[num].hp -= ((*player)->attack + (*player)->boostAtk);
 
 			if (entity->ptr[num].hp <= 0) {
@@ -172,10 +178,14 @@ int entityContact(ENTITY* entity, MAP* map, PLAYER** player, int i, int j, char 
 					idSlot = playerFindEmptySlot(&(*player));
 					if (idSlot != -1) {
 						(*player)->inventory[idSlot] = entity->ptr[num].drop_item_id;
-						//print("Вы разрубили объект и получили: %s!\n", items[entity->ptr[num].drop_item_id]);
+						strcat(text, "Монстр повержен, Вы получили: \0");
+						strcat(text, items[entity->ptr[num].drop_item_id]);
 					}
-					//else
-					//	print("Рюкзак полон!\n");
+					else
+						strcat(text, "Монстр повержен, но рюкзак полон!\0");
+				}
+				else {
+					strcat(text, "Монстр повержен, кажется его карманы пусты...\0");
 				}
 			}
 			else {
@@ -188,7 +198,8 @@ int entityContact(ENTITY* entity, MAP* map, PLAYER** player, int i, int j, char 
 			break;
 
 		case '+': // Аптека
-
+			
+			strcat(text, "Вы подобрали аптеку: востановили здоровье и выносливость. \0");
 			move = 1;
 			entity->ptr[num].is_alive = 0;
 			map->ptr[i][j] = '.';
@@ -200,19 +211,26 @@ int entityContact(ENTITY* entity, MAP* map, PLAYER** player, int i, int j, char 
 
 		case 'F': // Фонтан чего-то там
 
+			strcat(text, "Вы сломали фонтан (он грустит Т.Т). \0");
 			move = 1;
 			entity->ptr[num].is_alive = 0;
 			map->ptr[i][j] = '.';
 
-			if ((rand() % 2) == 0)
+			if ((rand() % 2) == 0) {
 				(*player)->boostAtk = 1 - (rand() % 2) * 2;
-			else
+				strcat(text, "Получен бонус атаки: \0");
+				strcat(text, ((*player)->boostAtk < 0) ? "-1\0" : "+1\0");
+			}
+			else {
 				(*player)->boostDef = 1 - (rand() % 2) * 2;
-
+				strcat(text, "Получен бонус защиты: \0");
+				strcat(text, ((*player)->boostDef < 0) ? "-1\0" : "+1\0");
+			}
 			break;
 
 		case '*': // Кристалл
 
+			strcat(text, "Вы разбили кристалл: максимальное хп увеличено, нынешее здоровье ополовинено. \0");
 			move = 1;
 			entity->ptr[num].is_alive = 0;
 			map->ptr[i][j] = '.';
@@ -223,7 +241,7 @@ int entityContact(ENTITY* entity, MAP* map, PLAYER** player, int i, int j, char 
 			break;
 
 		default:
-			//print("Ошибка: неопознаный лесной объект\n");
+			strcat(text, "Ошибка: неопознаный лесной объект\0");
 			break;
 	}
 

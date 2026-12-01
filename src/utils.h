@@ -18,6 +18,8 @@
 #define FILE_INPUT "input.txt"
 #define FILE_OUTPUT "output.txt"
 
+#define MAX_TEXT 1024
+
 //#include "player.h"
 
 typedef struct {
