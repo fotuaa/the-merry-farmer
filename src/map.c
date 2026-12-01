@@ -68,7 +68,7 @@ void mapFree(MAP* map) {
 
 void mapInit(MAP* map, PLAYER** player, ENTITY* entity) {
 
-	int percent, i, j, size;
+	int i, j;
 	char ch;
 	for (i = 0; i < map->height; i++) {
 		for (j = 0; j < map->width; j++) {
@@ -87,11 +87,13 @@ void mapInit(MAP* map, PLAYER** player, ENTITY* entity) {
 	j = (rand() % (map->width - 1) + 1 + (*player)->col) % map->width;
 	map->ptr[i][j] = '^';
 
-	size = (int)(map->height * map->width * 0.3);
-	entityCreate(entity, size);
+
 	entityInit(entity, map);
 
 	map->ptr[(*player)->row][(*player)->col] = '.';
+
+	(*player)->boostAtk = 0;
+	(*player)->boostDef = 0;
 
 }
 
@@ -151,7 +153,7 @@ void mapPrint(MAP* map, PLAYER** player) {
 	//printf("Пройдено локаций: %d, спичка (L) горит: %d\n", map->cnt, map->stepLight);
 }
 
-void mapMove(MAP* map, PLAYER** player, ENTITY* entity, DIRECTIONS arrow) {
+void mapMove(MAP* map, PLAYER** player, ENTITY* entity, DIRECTIONS arrow, char items[MAX_ITEMS][MAX_LENGHT_NAME]) {
 	int new = 0, step = 0, newForest = 0, priceStep = 1;
 	char ch = 0;
 
@@ -168,7 +170,7 @@ void mapMove(MAP* map, PLAYER** player, ENTITY* entity, DIRECTIONS arrow) {
 		else {
 			new = (*player)->row - 1;
 			ch = map->ptr[new][(*player)->col];
-			if (ch == '.' || ch == '^') {
+			if (ch == '.' || ch == '^' || entityContact(entity, map, &(*player), new, (*player)->col, items) == 1) {
 				(*player)->row = new;
 				step = 1;
 			}
@@ -184,10 +186,11 @@ void mapMove(MAP* map, PLAYER** player, ENTITY* entity, DIRECTIONS arrow) {
 		else {
 			new = (*player)->row + 1;
 			ch = map->ptr[new][(*player)->col];
-			if (ch == '.' || ch == '^') {
+			if (ch == '.' || ch == '^' || entityContact(entity, map, &(*player), new, (*player)->col, items) == 1) {
 				(*player)->row = new;
 				step = 1;
 			}
+
 		}
 	}
 
@@ -200,7 +203,7 @@ void mapMove(MAP* map, PLAYER** player, ENTITY* entity, DIRECTIONS arrow) {
 		else {
 			new = (*player)->col + 1;
 			ch = map->ptr[(*player)->row][new];
-			if (ch == '.' || ch == '^') {
+			if (ch == '.' || ch == '^' || entityContact(entity, map, &(*player), (*player)->row, new, items) == 1) {
 				(*player)->col = new;
 				step = 1;
 			}
@@ -216,7 +219,7 @@ void mapMove(MAP* map, PLAYER** player, ENTITY* entity, DIRECTIONS arrow) {
 		else {
 			new = (*player)->col - 1;
 			ch = map->ptr[(*player)->row][new];
-			if (ch == '.' || ch == '^') {
+			if (ch == '.' || ch == '^' || entityContact(entity, map, &(*player), (*player)->row, new, items) == 1) {
 				(*player)->col = new;
 				step = 1;
 			}
@@ -246,7 +249,7 @@ void mapMove(MAP* map, PLAYER** player, ENTITY* entity, DIRECTIONS arrow) {
 	}
 }
 
-void mapPlay(PLAYER** player) {
+void mapPlay(PLAYER** player, char items[MAX_ITEMS][MAX_LENGHT_NAME]) {
 
 	if ((*player) == NULL) {
 		printf("Игрок не создан\n");
@@ -272,6 +275,10 @@ void mapPlay(PLAYER** player) {
 	ENTITY entity;
 	
 	mapCreate(&map, (rand() % (MAX_RANGE)) + 5, (rand() % (MAX_RANGE)) + 5);
+
+	size = (int)(map.height * map.width * 0.3);
+	entityCreate(&entity, size);
+
 	mapInit(&map, &(*player), &entity);
 
 	do
@@ -295,19 +302,19 @@ void mapPlay(PLAYER** player) {
 
 		switch (ch) {
 		case 87: // 'W':
-			mapMove(&map, &(*player), &entity, UP);
+			mapMove(&map, &(*player), &entity, UP, items);
 			break;
 
 		case 65: // 'A':
-			mapMove(&map, &(*player), &entity, LEFT);
+			mapMove(&map, &(*player), &entity, LEFT, items);
 			break;
 
 		case 83: // 'S':
-			mapMove(&map, &(*player), &entity, DOWN);
+			mapMove(&map, &(*player), &entity, DOWN, items);
 			break;
 
 		case 68: // 'D':
-			mapMove(&map, &(*player), &entity, RIGHT);
+			mapMove(&map, &(*player), &entity, RIGHT, items);
 			break;
 
 		case 81: // 'Q':

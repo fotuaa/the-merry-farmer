@@ -77,7 +77,7 @@ int  main() {
 
 			case 7: // [7] Отправиться в приключение 
 
-				mapPlay(&player);
+				mapPlay(&player, items);
 
 				break;
 

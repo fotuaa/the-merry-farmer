@@ -26,6 +26,7 @@ typedef struct {
 	int curStam, maxStam; // текущее и полное стамина
 	int gold, row, col;
 	int attack, defense;
+	int boostAtk, boostDef;
 	int inventory[MAX_INVENTORY];
 	CALEND calend;
 } PLAYER;

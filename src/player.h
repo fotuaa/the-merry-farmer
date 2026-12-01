@@ -47,6 +47,8 @@ void playerPrintInventory(PLAYER** player, char items[][MAX_LENGHT_NAME], FILE* 
 
 void playerPutInSlot(PLAYER** player, char items[][MAX_LENGHT_NAME], FILE* file);
 
+int playerFindEmptySlot(PLAYER** player);
+
 void playerDropItem(PLAYER** player, FILE* file);
 
 void playerСleaningTrash(PLAYER** player, char items[][MAX_LENGHT_NAME], FILE* file);

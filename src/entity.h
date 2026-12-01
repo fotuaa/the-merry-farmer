@@ -16,6 +16,8 @@
 #define MON_ATK 2
 #define MON_HP 10
 #define TR_HP 15
+#define CRISTAL_COEF 1.1
+#define MON_GOLD 10
 
 
 
@@ -49,6 +51,6 @@
 void entityCreate(ENTITY* entity, int size);
 void entityFree(ENTITY* entity);
 void entityInit(ENTITY* entity, MAP* map);
-int entityСontact(ENTITY* entity, MAP* map, PLAYER** player, int i, int j);
+int entityContact(ENTITY* entity, MAP* map, PLAYER** player, int i, int j, char items[MAX_ITEMS][MAX_LENGHT_NAME]);
 
 #endif // !ENTITY_H

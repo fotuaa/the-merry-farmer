@@ -100,7 +100,7 @@ void entityInit(ENTITY* entity, MAP* map) {
 					entity->ptr[k].hp = (int)(MON_HP * (1 + map->cnt * ENTITY_BASE_COEF));
 					entity->ptr[k].max_hp = (int)(MON_HP * (1 + map->cnt * ENTITY_BASE_COEF));
 					entity->ptr[k].attack = (int)(MON_ATK * (1 + map->cnt * ENTITY_BASE_COEF));
-					entity->ptr[k].drop_item_id = 0; 
+					entity->ptr[k].drop_item_id = (rand() % MAX_ITEMS);
 					entity->ptr[k].is_alive = 1; 
 				}
 				else if (percent == 3) { // Аптека 
@@ -120,11 +120,114 @@ void entityInit(ENTITY* entity, MAP* map) {
 	}
 }
 
-int entityСontact(ENTITY* entity, MAP* map, PLAYER** player, int i, int j) {
+int entityContact(ENTITY* entity, MAP* map, PLAYER** player, int i, int j, char items[MAX_ITEMS][MAX_LENGHT_NAME]) {
 	
-	
+	int num = -1, move = 0, idSlot = 0, damage;
+
 	(*player)->curStam -= 2;
+	if ((*player)->curStam <= 0)
+		return move;
 	
-	// for (int k; k < )
+	for (int k = 0; k < entity->size; k++) {
+		if (entity->ptr[k].j == j && entity->ptr[k].i == i) {
+			num = k;
+			break;
+		}
+	}
+
+	switch (entity->ptr[num].symbol) {
+
+		case 'R': // Камень
+		case 'T': // Дерево
+
+			entity->ptr[num].hp -= ((*player)->attack + (*player)->boostAtk);
+
+			if (entity->ptr[num].hp <= 0) {
+				move = 1;
+				entity->ptr[num].is_alive = 0;
+				map->ptr[i][j] = '.';
+
+				idSlot = playerFindEmptySlot(&(*player));
+				if (idSlot != -1) {
+					(*player)->inventory[idSlot] = entity->ptr[num].drop_item_id;
+					//print("Вы разрубили объект и получили: %s!\n", items[entity->ptr[num].drop_item_id]);
+				}
+				//else
+				//	print("Рюкзак полон!\n");
+			}
+
+			break;
+
+		case 'M': // Монстр
+
+			entity->ptr[num].hp -= ((*player)->attack + (*player)->boostAtk);
+
+			if (entity->ptr[num].hp <= 0) {
+				move = 1;
+				entity->ptr[num].is_alive = 0;
+				map->ptr[i][j] = '.';
+
+				(*player)->gold += (int)(MON_GOLD * (1 + map->cnt));
+				if (entity->ptr[num].drop_item_id != 0) {
+					idSlot = playerFindEmptySlot(&(*player));
+					if (idSlot != -1) {
+						(*player)->inventory[idSlot] = entity->ptr[num].drop_item_id;
+						//print("Вы разрубили объект и получили: %s!\n", items[entity->ptr[num].drop_item_id]);
+					}
+					//else
+					//	print("Рюкзак полон!\n");
+				}
+			}
+			else {
+				damage = entity->ptr[num].attack - ((*player)->defense / 2);
+				if (damage < 1)
+					damage = 1;
+				(*player)->curHP -= damage;
+			}
+
+			break;
+
+		case '+': // Аптека
+
+			move = 1;
+			entity->ptr[num].is_alive = 0;
+			map->ptr[i][j] = '.';
+
+			(*player)->curHP = (*player)->maxHP;
+			(*player)->curStam = (*player)->maxStam;
+
+			break;
+
+		case 'F': // Фонтан чего-то там
+
+			move = 1;
+			entity->ptr[num].is_alive = 0;
+			map->ptr[i][j] = '.';
+
+			if ((rand() % 2) == 0)
+				(*player)->boostAtk = 1 - (rand() % 2) * 2;
+			else
+				(*player)->boostDef = 1 - (rand() % 2) * 2;
+
+			break;
+
+		case '*': // Кристалл
+
+			move = 1;
+			entity->ptr[num].is_alive = 0;
+			map->ptr[i][j] = '.';
+
+			(*player)->curHP = (int)(*player)->curHP / 2;
+			(*player)->maxHP = (int)(*player)->maxHP * CRISTAL_COEF;
+
+			break;
+
+		default:
+			//print("Ошибка: неопознаный лесной объект\n");
+			break;
+	}
+
+	return move;
+
 }
 

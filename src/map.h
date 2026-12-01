@@ -62,7 +62,7 @@ void mapInit(MAP* map, PLAYER** player, ENTITY* entity);
 int mapIsFire(MAP* map, PLAYER** player);
 void mapLightOn(MAP* map, PLAYER** player);
 void mapPrint(MAP* map, PLAYER** player);
-void mapMove(MAP* map, PLAYER** player, ENTITY* entity, DIRECTIONS arrow);
-void mapPlay(PLAYER** player);
+void mapMove(MAP* map, PLAYER** player, ENTITY* entity, DIRECTIONS arrow, char items[MAX_ITEMS][MAX_LENGHT_NAME]);
+void mapPlay(PLAYER** player, char items[MAX_ITEMS][MAX_LENGHT_NAME]);
 
 #endif // !MAP_H

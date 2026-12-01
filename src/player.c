@@ -38,6 +38,8 @@ void playerCreate(PLAYER** player) {
 	(*player)->col = 0;
 	(*player)->attack = PLAYER_ATTACK;
 	(*player)->defense = PLAYER_DEFENSE;
+	(*player)->boostAtk = 0;
+	(*player)->boostDef = 0;
 	for (int i = 0; i < MAX_INVENTORY; i++)
 		(*player)->inventory[i] = 0;
 	calendStart(&(*player)->calend);
@@ -135,6 +137,19 @@ void playerPutInSlot(PLAYER** player, char items[][MAX_LENGHT_NAME], FILE* file)
 		return;
 
 	(*player)->inventory[idSlot] = idItem;
+
+}
+
+int playerFindEmptySlot(PLAYER** player) {
+
+	int idSlot = 0, idItem = 0;
+
+	for (idSlot = 0; idSlot < MAX_INVENTORY; idSlot++) {
+		if ((*player)->inventory[idSlot] == 0)
+			return idSlot;
+	}
+
+	return -1;
 
 }
 
