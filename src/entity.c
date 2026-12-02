@@ -122,15 +122,17 @@ void entityInit(ENTITY* entity, MAP* map) {
 	}
 }
 
-int entityContact(ENTITY* entity, MAP* map, PLAYER** player, int i, int j, char items[MAX_ITEMS][MAX_LENGHT_NAME], char text[MAX_TEXT]) {
+int entityContact(ENTITY* entity, MAP* map, PLAYER** player, int i, int j, char items[MAX_ITEMS][MAX_LENGHT_NAME], char text[MAX_TEXT], HUNT_STATS* huntStats) {
 	
-	int num = -1, move = 0, idSlot = 0, damage;
-
+	int num = -1, move = 0, idSlot = 0, damage, fullAttack = 0;
+	char strNum[MAX_TEXT] = {0};
 
 	(*player)->curStam -= 2;
 	if ((*player)->curStam <= 0)
 		return move;
 	
+	fullAttack = ((*player)->attack + (*player)->boostAtk);
+
 	for (int k = 0; k < entity->size; k++) {
 		if (entity->ptr[k].j == j && entity->ptr[k].i == i) {
 			num = k;
@@ -143,13 +145,25 @@ int entityContact(ENTITY* entity, MAP* map, PLAYER** player, int i, int j, char 
 		case 'R': // Камень
 		case 'T': // Дерево
 
-			strcat(text, "Вы ударили ресурс. \0");
-			entity->ptr[num].hp -= ((*player)->attack + (*player)->boostAtk);
+			strcat(text, "Вы ударили ресурс. Его здоровье: \0");
+			sprintf(strNum, "%d", entity->ptr[num].hp);
+			strcat(text, strNum);
+			strcat(text, ", Ваш урон: \0");
+			sprintf(strNum, "%d", fullAttack);
+			strcat(text, strNum);
+			strcat(text, ". \0");
+
+			entity->ptr[num].hp -= fullAttack;
 
 			if (entity->ptr[num].hp <= 0) {
 				move = 1;
 				entity->ptr[num].is_alive = 0;
 				map->ptr[i][j] = '.';
+
+				if (entity->ptr[num].symbol == 'T')
+					huntStats->cntTree++;
+				else
+					huntStats->cntRock++;
 
 				idSlot = playerFindEmptySlot(&(*player));
 				if (idSlot != -1) {
@@ -165,13 +179,21 @@ int entityContact(ENTITY* entity, MAP* map, PLAYER** player, int i, int j, char 
 
 		case 'M': // Монстр
 
-			strcat(text, "Вы ударили монстра. \0");
-			entity->ptr[num].hp -= ((*player)->attack + (*player)->boostAtk);
+			strcat(text, "Вы ударили монстра. Его здоровье: \0");
+			sprintf(strNum, "%d", entity->ptr[num].hp);
+			strcat(text, strNum);
+			strcat(text, ", Ваш урон: \0");
+			sprintf(strNum, "%d", fullAttack);
+			strcat(text, strNum);
+			strcat(text, ". \0");
+
+			entity->ptr[num].hp -= fullAttack;
 
 			if (entity->ptr[num].hp <= 0) {
 				move = 1;
 				entity->ptr[num].is_alive = 0;
 				map->ptr[i][j] = '.';
+				huntStats->cntMon++;
 
 				(*player)->gold += (int)(MON_GOLD * (1 + map->cnt));
 				if (entity->ptr[num].drop_item_id != 0) {
@@ -189,17 +211,26 @@ int entityContact(ENTITY* entity, MAP* map, PLAYER** player, int i, int j, char 
 				}
 			}
 			else {
-				damage = entity->ptr[num].attack - ((*player)->defense / 2);
-				if (damage < 1)
-					damage = 1;
-				(*player)->curHP -= damage;
+				fullAttack = entity->ptr[num].attack - ((*player)->defense / 2);
+				if (fullAttack < 1)
+					fullAttack = 1;
+				
+				strcat(text, "Вы получили удар от монстра. Ваше здоровье: \0");
+				sprintf(strNum, "%d", (*player)->curHP);
+				strcat(text, strNum);
+				strcat(text, ", его урон: \0");
+				sprintf(strNum, "%d", fullAttack);
+				strcat(text, strNum);
+				strcat(text, ". \0");
+
+				(*player)->curHP -= fullAttack;
 			}
 
 			break;
 
 		case '+': // Аптека
 			
-			strcat(text, "Вы подобрали аптеку: востановили здоровье и выносливость. \0");
+			strcat(text, "Вы подобрали аптечку: восстановили здоровье и выносливость. \0");
 			move = 1;
 			entity->ptr[num].is_alive = 0;
 			map->ptr[i][j] = '.';

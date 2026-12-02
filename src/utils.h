@@ -66,6 +66,13 @@ typedef struct {
 
 } ENTITY;
 
+typedef struct {
+
+	int cntMon;
+	int cntRock;
+	int cntTree;
+
+} HUNT_STATS;
 
 ////////////////////////////////
 //

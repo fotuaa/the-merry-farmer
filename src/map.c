@@ -107,12 +107,14 @@ void mapLightOn(MAP* map, PLAYER** player) {
 	map->col_Light = (*player)->col;
 }
 
-void mapPrint(MAP* map, PLAYER** player) {
+void mapPrint(MAP* map, PLAYER** player, ENTITY* entity) {
 
 	int r = 0;
 
 	printf("\033[2J");   // Очистить экран
 	printf("\033[0;0H"); // Позиционируемся в верхний левый угол экрана
+	printf("Адрес карты %p, адрес сущностей %p\n", map->ptr, entity->ptr);
+	printf("\x1B[36m W,A,S,D \x1B[0m - движение, \x1B[36m L \x1B[0m - крик, \x1B[36m B \x1B[0m - инвентарь, \x1B[36m Q \x1B[0m - выход\n");
 	for (int i = 0; i < map->height; i++) {
 		for (int j = 0; j < map->width; j++) {
 			printf("+---");
@@ -136,7 +138,7 @@ void mapPrint(MAP* map, PLAYER** player) {
 							printf("| \x1B[31m^\x1B[0m ");
 						}
 						else {
-							printf("| %c ", map->ptr[i][j]);
+							printf("| %c ", (((map->weath.wt == FOG) && (map->ptr[i][j] != '.')) ? 'O' : map->ptr[i][j]));
 						}
 					}
 				}
@@ -150,10 +152,11 @@ void mapPrint(MAP* map, PLAYER** player) {
 	printf("+\n");
 	printf("HP: %d / %d | Выносливость: %d / %d | Золото: %d | Этаж: %d | Время: %d:00 | Погода: %s\n", 
 		(*player)->curHP, (*player)->maxHP, (*player)->curStam, (*player)->maxStam, (*player)->gold, map->cnt, (*player)->calend.current_hour, weatherName(map));
+	
 	//printf("Пройдено локаций: %d, спичка (L) горит: %d\n", map->cnt, map->stepLight);
 }
 
-void mapMove(MAP* map, PLAYER** player, ENTITY* entity, DIRECTIONS arrow, char items[MAX_ITEMS][MAX_LENGHT_NAME], char text[MAX_TEXT]) {
+void mapMove(MAP* map, PLAYER** player, ENTITY* entity, DIRECTIONS arrow, char items[MAX_ITEMS][MAX_LENGHT_NAME], char text[MAX_TEXT], HUNT_STATS* huntStats) {
 	int new = 0, step = 0, newForest = 0, priceStep = 1;
 	char ch = 0;
 
@@ -170,7 +173,7 @@ void mapMove(MAP* map, PLAYER** player, ENTITY* entity, DIRECTIONS arrow, char i
 		else {
 			new = (*player)->row - 1;
 			ch = map->ptr[new][(*player)->col];
-			if (ch == '.' || ch == '^' || entityContact(entity, map, &(*player), new, (*player)->col, items, text) == 1) {
+			if (ch == '.' || ch == '^' || entityContact(entity, map, &(*player), new, (*player)->col, items, text, huntStats) == 1) {
 				(*player)->row = new;
 				step = 1;
 			}
@@ -186,7 +189,7 @@ void mapMove(MAP* map, PLAYER** player, ENTITY* entity, DIRECTIONS arrow, char i
 		else {
 			new = (*player)->row + 1;
 			ch = map->ptr[new][(*player)->col];
-			if (ch == '.' || ch == '^' || entityContact(entity, map, &(*player), new, (*player)->col, items, text) == 1) {
+			if (ch == '.' || ch == '^' || entityContact(entity, map, &(*player), new, (*player)->col, items, text, huntStats) == 1) {
 				(*player)->row = new;
 				step = 1;
 			}
@@ -203,7 +206,7 @@ void mapMove(MAP* map, PLAYER** player, ENTITY* entity, DIRECTIONS arrow, char i
 		else {
 			new = (*player)->col + 1;
 			ch = map->ptr[(*player)->row][new];
-			if (ch == '.' || ch == '^' || entityContact(entity, map, &(*player), (*player)->row, new, items, text) == 1) {
+			if (ch == '.' || ch == '^' || entityContact(entity, map, &(*player), (*player)->row, new, items, text, huntStats) == 1) {
 				(*player)->col = new;
 				step = 1;
 			}
@@ -219,7 +222,7 @@ void mapMove(MAP* map, PLAYER** player, ENTITY* entity, DIRECTIONS arrow, char i
 		else {
 			new = (*player)->col - 1;
 			ch = map->ptr[(*player)->row][new];
-			if (ch == '.' || ch == '^' || entityContact(entity, map, &(*player), (*player)->row, new, items, text) == 1) {
+			if (ch == '.' || ch == '^' || entityContact(entity, map, &(*player), (*player)->row, new, items, text, huntStats) == 1) {
 				(*player)->col = new;
 				step = 1;
 			}
@@ -249,6 +252,31 @@ void mapMove(MAP* map, PLAYER** player, ENTITY* entity, DIRECTIONS arrow, char i
 	}
 }
 
+void mapDiary(MAP* map, PLAYER** player, HUNT_STATS* huntStats) {
+
+	if ((*player) == NULL) {
+		printf("Игрок не создан\n");
+		return;
+	}
+
+	FILE* file;
+
+	file = fopen(FILE_DIARY, "a");
+	if (file == NULL) {
+		printf("Ошибка: не удалось создать файл %s!\n", FILE_DIARY);
+		return;
+	}
+	
+	fprintf(file, "\t*** Новая запись в дневнике:\n");
+	fprintf(file, "Поход завершeн на день %d. \nПройдено этажей %d, собрано ресурсов %d (камни: %d, поленья: %d), убито монстров %d. \n", 
+					(*player)->calend.current_day, map->cnt, huntStats->cntRock + huntStats->cntTree, huntStats->cntRock, huntStats->cntTree, huntStats->cntMon);
+	fprintf(file, "\n\n");
+
+
+	fclose(file);
+	
+}
+
 void mapPlay(PLAYER** player, char items[MAX_ITEMS][MAX_LENGHT_NAME]) {
 
 	if ((*player) == NULL) {
@@ -259,7 +287,7 @@ void mapPlay(PLAYER** player, char items[MAX_ITEMS][MAX_LENGHT_NAME]) {
 		printf("Уже ночь\n");
 		return;
 	}
-	if ((&(*player)->curStam) == 0) {
+	if ((&(*player)->curStam) <= 0) {
 		printf("Вы устали (стамина на нуле)\n");
 		return;
 	}
@@ -274,6 +302,7 @@ void mapPlay(PLAYER** player, char items[MAX_ITEMS][MAX_LENGHT_NAME]) {
 	int quit = 0, size;
 	MAP map;
 	ENTITY entity;
+	HUNT_STATS huntStats = {0};
 	
 	mapCreate(&map, (rand() % (MAX_RANGE)) + 5, (rand() % (MAX_RANGE)) + 5);
 
@@ -284,7 +313,7 @@ void mapPlay(PLAYER** player, char items[MAX_ITEMS][MAX_LENGHT_NAME]) {
 
 	do
 	{
-		mapPrint(&map, &(*player));
+		mapPrint(&map, &(*player), &entity);
 		printf("%s\n", text);
 		text[0] = '\0';
 
@@ -305,19 +334,19 @@ void mapPlay(PLAYER** player, char items[MAX_ITEMS][MAX_LENGHT_NAME]) {
 
 		switch (ch) {
 		case 87: // 'W':
-			mapMove(&map, &(*player), &entity, UP, items, text);
+			mapMove(&map, &(*player), &entity, UP, items, text, &huntStats);
 			break;
 
 		case 65: // 'A':
-			mapMove(&map, &(*player), &entity, LEFT, items, text);
+			mapMove(&map, &(*player), &entity, LEFT, items, text, &huntStats);
 			break;
 
 		case 83: // 'S':
-			mapMove(&map, &(*player), &entity, DOWN, items, text);
+			mapMove(&map, &(*player), &entity, DOWN, items, text, &huntStats);
 			break;
 
 		case 68: // 'D':
-			mapMove(&map, &(*player), &entity, RIGHT, items, text);
+			mapMove(&map, &(*player), &entity, RIGHT, items, text, &huntStats);
 			break;
 
 		case 81: // 'Q':
@@ -327,6 +356,15 @@ void mapPlay(PLAYER** player, char items[MAX_ITEMS][MAX_LENGHT_NAME]) {
 		case 76: // 'L':
 			mapLightOn(&map, &(*player));
 			strcpy(text, "Вы крикнули (дятлы в шоке). \0");
+
+			break;
+		case 66: // 'B':
+			strcpy(text, "Список инвентаря: \0");
+			for (int id_slot = 0; id_slot < MAX_INVENTORY; id_slot++) {
+				strcat(text, items[(*player)->inventory[id_slot]]);
+				if (id_slot < MAX_INVENTORY - 1)
+					strcat(text, ", \0");
+			}
 
 			break;
 		}
@@ -344,6 +382,7 @@ void mapPlay(PLAYER** player, char items[MAX_ITEMS][MAX_LENGHT_NAME]) {
 
 	} while (quit == 0);
 
+	mapDiary(&map, &(*player), &huntStats);
 	entityFree(&entity);
 	mapFree(&map);
 }

@@ -61,8 +61,9 @@ void mapFree(MAP* map);
 void mapInit(MAP* map, PLAYER** player, ENTITY* entity);
 int mapIsFire(MAP* map, PLAYER** player);
 void mapLightOn(MAP* map, PLAYER** player);
-void mapPrint(MAP* map, PLAYER** player);
-void mapMove(MAP* map, PLAYER** player, ENTITY* entity, DIRECTIONS arrow, char items[MAX_ITEMS][MAX_LENGHT_NAME], char text[MAX_TEXT]);
+void mapPrint(MAP* map, PLAYER** player, ENTITY* entity);
+void mapMove(MAP* map, PLAYER** player, ENTITY* entity, DIRECTIONS arrow, char items[MAX_ITEMS][MAX_LENGHT_NAME], char text[MAX_TEXT], HUNT_STATS* stats);
+void mapDiary(MAP* map, PLAYER** player, HUNT_STATS* stats);
 void mapPlay(PLAYER** player, char items[MAX_ITEMS][MAX_LENGHT_NAME]);
 
 #endif // !MAP_H
