@@ -4,7 +4,7 @@
 #include <stdlib.h>
 #include "utils.h"
 
-#define MAX_RANGE 3 //26
+#define MAX_RANGE 20 //3 //26
 
 #define MAX_PERCENT 101
 #define BASE_COEF 2

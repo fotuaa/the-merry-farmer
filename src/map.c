@@ -18,10 +18,10 @@ void weatherInit(MAP* map) {
 
 char* weatherName(MAP* map) {
 	switch (map->weath.wt) {
-	case SUNNY:    return "SUNNY\0";
-	case RAINFALL: return "RAINFALL\0";
-	case FOG:      return "FOG\0";
-	case STORM:    return "STORM\0";
+	case SUNNY:    return "SUNNY (все хорошо)\0";
+	case RAINFALL: return "RAINFALL (x2 выносливости на шаг)\0";
+	case FOG:      return "FOG (очертания предметов)\0";
+	case STORM:    return "STORM (может сдуть при ходе)\0";
 	default:       return "\0";
 	}
 }
@@ -113,8 +113,8 @@ void mapPrint(MAP* map, PLAYER** player, ENTITY* entity) {
 
 	printf("\033[2J");   // Очистить экран
 	printf("\033[0;0H"); // Позиционируемся в верхний левый угол экрана
-	printf("Адрес карты %p, адрес сущностей %p\n", map->ptr, entity->ptr);
-	printf("\x1B[36m W,A,S,D \x1B[0m - движение, \x1B[36m L \x1B[0m - крик, \x1B[36m B \x1B[0m - инвентарь, \x1B[36m Q \x1B[0m - выход\n");
+	printf("Адрес карты: \x1b[44m %p \x1b[0m | Сущностей: \x1b[44m %p \x1b[0m \n", map->ptr, entity->ptr);
+	printf("Движение: \x1b[44m W,A,S,D \x1b[0m | Крик: \x1b[44m L \x1b[0m | Инвентарь: \x1b[44m B \x1b[0m  |  Выход: \x1b[44m Q \x1b[0m\n");
 	for (int i = 0; i < map->height; i++) {
 		for (int j = 0; j < map->width; j++) {
 			printf("+---");
@@ -150,10 +150,11 @@ void mapPrint(MAP* map, PLAYER** player, ENTITY* entity) {
 		printf("+---");
 	}
 	printf("+\n");
-	printf("HP: %d / %d | Выносливость: %d / %d | Золото: %d | Этаж: %d | Время: %d:00 | Погода: %s\n", 
-		(*player)->curHP, (*player)->maxHP, (*player)->curStam, (*player)->maxStam, (*player)->gold, map->cnt, (*player)->calend.current_hour, weatherName(map));
+	printf("Здоровье: \x1b[44m %d / %d \x1b[0m | Выносливость: \x1b[44m %d / %d \x1b[0m | Золото: \x1b[44m %d \x1b[0m \n", 
+		(*player)->curHP, (*player)->maxHP, (*player)->curStam, (*player)->maxStam, (*player)->gold);
+	printf("Этаж: \x1b[44m %d \x1b[0m | Время: \x1b[44m %d:00 \x1b[0m | Погода: \x1b[44m %s \x1b[0m\n\n",
+		map->cnt, (*player)->calend.current_hour, weatherName(map));
 	
-	//printf("Пройдено локаций: %d, спичка (L) горит: %d\n", map->cnt, map->stepLight);
 }
 
 void mapMove(MAP* map, PLAYER** player, ENTITY* entity, DIRECTIONS arrow, char items[MAX_ITEMS][MAX_LENGHT_NAME], char text[MAX_TEXT], HUNT_STATS* huntStats) {
@@ -368,7 +369,6 @@ void mapPlay(PLAYER** player, char items[MAX_ITEMS][MAX_LENGHT_NAME]) {
 
 			break;
 		}
-
 
 		if ((calendIsNight(&(*player)->calend) == 1) || ((*player)->curStam <= 0) || ((*player)->curHP <= 0)) {
 			printf("Вы упали в обморок и возвращаетесь домой. Стоимость услуг спасателей составила %d ¢\n", ((*player)->gold - (int)((*player)->gold / 2)));

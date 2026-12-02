@@ -65,7 +65,7 @@ void playerPrintCard(PLAYER** player, char items[][MAX_LENGHT_NAME], FILE* file)
 	}
 
 	fprintf(file, "Имя: %s\n", (*player)->farmer_name);
-	fprintf(file, "HP: %d / %d | Выносливость: %d / %d | Золото: %d ", (*player)->curHP, (*player)->maxHP, (*player)->curStam, (*player)->maxStam, (*player)->gold);
+	fprintf(file, "Здоровье: %d / %d | Выносливость: %d / %d | Золото: %d ", (*player)->curHP, (*player)->maxHP, (*player)->curStam, (*player)->maxStam, (*player)->gold);
 	calendPrint(&(*player)->calend, file);
 	playerPrintInventory(&(*player), items, file);
 
@@ -106,7 +106,7 @@ void playerPrintInventory(PLAYER** player, char items[][MAX_LENGHT_NAME], FILE* 
 		return;
 	}
 	
-	fprintf(file, "Список инвентаря:\n");
+	fprintf(file, "Список инвентаря: ");
 	for (int id_slot = 0; id_slot < MAX_INVENTORY; id_slot++) {
 		fprintf(file, "Слот %d: [%d] - %s", id_slot, (*player)->inventory[id_slot], items[(*player)->inventory[id_slot]]);
 		if (id_slot < MAX_INVENTORY - 1)
